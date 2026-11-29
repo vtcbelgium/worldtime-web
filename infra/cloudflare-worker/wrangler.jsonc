@@ -1,0 +1,15 @@
+{
+  "name": "worldtime-othrys",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../../dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "https://worldtime.othrys.be/*", "zone_name": "othrys.be" }
+  ]
+}

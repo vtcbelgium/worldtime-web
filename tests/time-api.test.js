@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import handler from '../api/time.js';
+import { onRequest } from '../functions/api/time.js';
 
 function call(method) {
   const headers = {};
@@ -32,4 +33,21 @@ test('write methods are rejected', () => {
   const { headers, response } = call('POST');
   assert.equal(response.statusCode, 405);
   assert.equal(headers.allow, 'GET, HEAD');
+});
+test('Cloudflare Pages Function handles GET, HEAD, and 405', async () => {
+  const before = Date.now();
+  const getRes = onRequest({ request: new Request('https://worldtime.othrys.be/api/time', { method: 'GET' }) });
+  assert.equal(getRes.status, 200);
+  assert.match(getRes.headers.get('cache-control') || '', /no-store/);
+  const body = await getRes.json();
+  assert.ok(body.unixMs >= before && body.unixMs <= Date.now());
+  assert.equal(body.source, 'server');
+
+  const headRes = onRequest({ request: new Request('https://worldtime.othrys.be/api/time', { method: 'HEAD' }) });
+  assert.equal(headRes.status, 200);
+  assert.equal(await headRes.text(), '');
+
+  const postRes = onRequest({ request: new Request('https://worldtime.othrys.be/api/time', { method: 'POST' }) });
+  assert.equal(postRes.status, 405);
+  assert.equal(postRes.headers.get('allow'), 'GET, HEAD');
 });
